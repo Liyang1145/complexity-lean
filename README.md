@@ -37,12 +37,34 @@ arithmetic, no simulation lemmas.
 
 ## Layout
 
-| Module | Contents |
-|---|---|
-| `Complexity/Word` | words, languages, self-delimiting pairing, unary padding, polynomial bounds |
-| `Complexity/Machine` | the cost model: syntax, fuel-indexed semantics, fuel monotonicity, determinism, and `eraseProg` — the first program, with its exact step count |
-| `Complexity/Computable` | `PolyTime`, `Halts`, `Decides`, `Computes`, `InP`, `InNP`, `≤ₚ`, `NPHard`, `NPComplete` |
-| `Complexity/GenNP` | bounded halting with a certificate, and the correctness of its hardness reduction |
+The theory is **parametric over the model**.  `Complexity.Model` states what a model must
+supply — five things — and everything above it is proved once, for all models at once.
+
+| Module | Lines | Contents |
+|---|---|---|
+| `Complexity/Word` | 212 | words, languages, self-delimiting pairing, unary padding, polynomial bounds |
+| `Complexity/Model` | 99 | **the interface**: programs as encodable data, `Halts` with a step bound, output determinism, monotonicity, composition, identity |
+| `Complexity/Class` | 142 | `PolyTime`, `Decides`, `Computes`, `InP`, `InNP`, `≤ₚ`, `NPHard`, `NPComplete` — model-agnostic |
+| `Complexity/GenNP` | 109 | bounded halting with a certificate; correctness of its hardness reduction |
+| `Complexity/Machine` | 334 | the while-language: syntax, fuel-indexed semantics, `eraseProg` with its exact step count |
+| `Complexity/Models/While` | 206 | the while-language as a `Model` |
+| `Complexity/Models/Fun` | 351 | a first-order functional language as a `Model` |
+| `Complexity/Models/Shallow` | 91 | **proof that no shallow embedding can be a `Model`** |
+| `Complexity/Models/PartrecCost` | 78 | **proof that Mathlib's `evaln` fuel is not a step count** |
+
+## Four candidate representations, tested rather than argued
+
+| Representation | Verdict | Evidence |
+|---|---|---|
+| Shallow: programs *are* Lean functions, cost in a writer monad | **impossible** | `no_shallow_model`: `Model.encode` forces `Countable Program`; the function space is not. Proved via Cantor. |
+| Mathlib `Nat.Partrec.Code` + `evaln` | **inadequate as a cost model** | `evaln_left_iter`: iterating `left` any number of times fits in fuel `n+1`, because `evaln (k+1) (comp cf cg)` passes `k+1` to *both* subcalls. Unbounded work, fixed budget. |
+| Structured while-language over a store | **works** | `whileModel`, 206 lines on top of the machine |
+| First-order functional, deep | **works, and more cheaply** | `funModel`, 351 lines including its own syntax and semantics |
+
+The shallow result is stated for an arbitrary *injection* of the function space into a model's
+programs, so it rules out anything at least as plentiful — not only the literal shallow
+embedding. It is the sharp form of "verifying one algorithm's complexity and doing complexity
+theory have incompatible requirements".
 
 ## Design decisions
 
@@ -65,6 +87,12 @@ the form every downstream reduction actually consumes. `P ⊆ NP` is then two li
 Collapsing them breaks the theorem: the forward direction wants the budget large enough for
 the verifier to finish, the backward direction wants the certificate bound tight enough to
 transport back to `L`. A single budget cannot do both. This was caught by writing the proof.
+
+**`Halts` bounds the step count, it does not fix it.** With an exact count, `halts_seq` cannot
+produce a uniform bound: a program may take different numbers of steps depending on what it
+finds in the certificate position, so the cost of `q` after `p` depends on `p`'s leftovers.
+An upper bound composes; an exact count does not. Found by building the *second* model, not
+the first — and it made `polyReducible_trans` three lines instead of a dozen.
 
 ## Fidelity: what `P` means here
 

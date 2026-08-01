@@ -297,6 +297,9 @@ and it is here to demonstrate that the model supports one: the cost of a loop is
 its iterations, each accounted for separately, and the fuel needed is linear in the data.
 It is also the first entry of the library that `Complexity.ReductionsComputable` needs. -/
 
+/-- The identity program: copy register `0` to itself. -/
+def idProg : Stmt := Stmt.assign 0 (Expr.var 0)
+
 /-- Erase a register: `while r is nonempty, r := tail r`. -/
 def eraseProg (r : ℕ) : Stmt :=
   Stmt.loop (Test.notNil r) (Stmt.assign r (Expr.tail (Expr.var r)))

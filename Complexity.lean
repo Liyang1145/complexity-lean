@@ -1,4 +1,9 @@
 import Complexity.Word
-import Complexity.Machine
-import Complexity.Computable
+import Complexity.Model
+import Complexity.Class
 import Complexity.GenNP
+import Complexity.Machine
+import Complexity.Models.While
+import Complexity.Models.Fun
+import Complexity.Models.Shallow
+import Complexity.Models.PartrecCost
