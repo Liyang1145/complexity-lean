@@ -7,3 +7,5 @@ import Complexity.Models.While
 import Complexity.Models.Fun
 import Complexity.Models.Shallow
 import Complexity.Models.PartrecCost
+import Complexity.GenNP.Obstruction
+import Complexity.GenNP.WhileObstruction

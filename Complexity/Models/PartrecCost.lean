@@ -65,7 +65,7 @@ theorem evaln_left_iter (d n : ℕ) : ∃ x ≤ n, evaln (n + 1) (leftIter d) n 
       obtain ⟨x, hxn, hx⟩ := ih
       refine ⟨x.unpair.1, le_trans (Nat.unpair_left_le x) hxn, ?_⟩
       simp only [leftIter, evaln, Option.bind_eq_bind]
-      simp [hx, hxn, Nat.unpair_left_le]
+      simp [hx, hxn]
 
 /-- The additivity that `Model.halts_seq` demands fails for `evaln`-as-cost, and fails by an
 unbounded margin: composing `d` copies of `left` costs nothing extra, so there is no constant

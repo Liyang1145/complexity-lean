@@ -75,9 +75,10 @@ structure Computes (p : M.Program) (g : Word → Word) (t : ℕ → ℕ) : Prop 
 /-- `L ∈ P` for this model. -/
 def InP (L : Lang) : Prop := ∃ (p : M.Program) (t : ℕ → ℕ), PolyTime t ∧ Decides M p L t
 
-/-- `L ∈ NP` for this model: membership is witnessed by a short certificate checkable in
-polynomial time.  The verifier formulation needs no extra semantics and is the form every
-downstream reduction consumes. -/
+/-- The verifier predicate used in this development. The running time is
+upper bounded, but the exact certificate cutoff is an arbitrary function
+satisfying `PolyTime`. Without a computability restriction on this cutoff,
+the predicate need not coincide with the standard verifier class. -/
 def InNP (L : Lang) : Prop :=
   ∃ (R : Word → Word → Prop) (p : M.Program) (t q : ℕ → ℕ),
     PolyTime t ∧ PolyTime q ∧ Decides₂ M p R t ∧

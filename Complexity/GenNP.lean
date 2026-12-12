@@ -6,10 +6,10 @@ Authors: Álvaro Begué
 import Complexity.Class
 
 /-!
-# The generic `NP`-hard problem, over an arbitrary model
+# Bounded halting with a certificate, over an arbitrary model
 
-`GenNP` — bounded halting with a certificate — is the cheapest `NP`-hard problem, because its
-hardness proof is a repackaging of the definition of `NP`: an instance *is* a verifier
+The correctness of the proposed hardness reduction for `GenNP` is a repackaging of the
+verifier definition of `NP`: an instance *is* a verifier
 together with an input and budgets, so the reduction from an arbitrary `L ∈ NP` just writes
 down `L`'s own verifier.  Gäher and Kunze's line-count table puts their version at 273 lines,
 against roughly eleven thousand for the rest of the road to SAT.
@@ -52,7 +52,7 @@ noncomputable def GenNP : Lang :=
   {z | ∃ c a m n : Word, z = pair c (pair a (pair m n)) ∧
         ∃ w : Word, w.length ≤ m.length ∧ AcceptsWithin M (M.decode c) a w n.length}
 
-/-- The reduction map witnessing `NP`-hardness: send `x` to the instance consisting of `L`'s
+/-- The proposed reduction map: send `x` to the instance consisting of `L`'s
 verifier, `x` itself, `L`'s own certificate bound, and a time budget large enough. -/
 def genReduction (p : M.Program) (q T : ℕ → ℕ) (x : Word) : Word :=
   pair (M.encode p) (pair x (pair (unary (q x.length)) (unary (T x.length))))
@@ -89,9 +89,11 @@ theorem mem_genNP_iff {L : Lang} {R : Word → Word → Prop} {p : M.Program}
     have hout : out = out' := M.halts_out_unique hhalt hhalt'
     exact (hL x).2 ⟨w, by simpa using hwlen, hiff.2 (hout ▸ hne)⟩
 
-/-- The one obligation `GenNP`-hardness leaves: each reduction map is computable in polynomial
-time.  It pads its input with `1ⁿ` and pairs it with a constant, so it is plumbing rather than
-mathematics — but it needs concrete programs. -/
+/-- The hypothesis that all the proposed `GenNP` reduction maps have
+polynomial-time programs. Despite the bounds required by `PolyTime`, this
+quantifies over exact budgets that may encode arbitrary sets. The hypothesis
+is refuted in `Complexity.GenNP.Obstruction`; an implementation of the
+padding operations alone cannot discharge it. -/
 def ReductionsComputable : Prop :=
   ∀ (p : M.Program) (q T : ℕ → ℕ), PolyTime q → PolyTime T →
     ∃ (prog : M.Program) (u : ℕ → ℕ), PolyTime u ∧ Computes M prog (genReduction M p q T) u

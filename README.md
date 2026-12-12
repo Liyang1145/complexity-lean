@@ -1,7 +1,8 @@
 # Complexity classes in Lean 4
 
 `P`, `NP`, polynomial-time many-one reductions, `NP`-hardness and `NP`-completeness, over an
-explicit cost model — plus a generic `NP`-hard problem so the vocabulary is not vacuous.
+explicit cost model, with a proposed generic hardness reduction and a formal obstruction to
+its computability hypothesis.
 
 Mathlib has none of this. It has Turing machines, `Partrec`, and `Encodable`, but no
 complexity class, no `P`, no `NP`, no polynomial-time reduction, and no SAT. The one
@@ -45,7 +46,7 @@ supply — five things — and everything above it is proved once, for all model
 | `Complexity/Word` | 212 | words, languages, self-delimiting pairing, unary padding, polynomial bounds |
 | `Complexity/Model` | 99 | **the interface**: programs as encodable data, `Halts` with a step bound, output determinism, monotonicity, composition, identity |
 | `Complexity/Class` | 142 | `PolyTime`, `Decides`, `Computes`, `InP`, `InNP`, `≤ₚ`, `NPHard`, `NPComplete` — model-agnostic |
-| `Complexity/GenNP` | 109 | bounded halting with a certificate; correctness of its hardness reduction |
+| `Complexity/GenNP` | 109 | bounded halting with a certificate; correctness of the proposed reduction |
 | `Complexity/Machine` | 334 | the while-language: syntax, fuel-indexed semantics, `eraseProg` with its exact step count |
 | `Complexity/Models/While` | 206 | the while-language as a `Model` |
 | `Complexity/Models/Fun` | 351 | a first-order functional language as a `Model` |
@@ -119,30 +120,42 @@ it is in the repository as a regression test on the model: it empties a register
 
 ## Status
 
-Everything above is proved, `sorry`-free, with only `propext`, `Classical.choice` and
-`Quot.sound`. One obligation is carried explicitly rather than hidden:
+The definitions, conditional theorems and model comparisons above are proved without
+`sorry`. The correctness theorem `mem_genNP_iff` is unconditional, but the proposed
+hardness theorem takes `ReductionsComputable` as a hypothesis. That hypothesis is
+**false for every `Model` as defined here**, not just missing a program library.
 
-`Complexity.ReductionsComputable` — that each `GenNP` reduction map is computable in
-polynomial time. The map pads its input with `1ⁿ` and pairs it with a constant, so this is
-plumbing, not mathematics; but discharging it needs concrete programs for *pad*, *double* and
-*concatenate*, and without an extraction tactic each is a hand-written loop with an invariant
-and a step count. `genNP_hard` takes it as a hypothesis. The *mathematical* content —
-`mem_genNP_iff`, that the reduction is correct — is unconditional.
+`PolyTime` requires a bound to be monotone and dominated by a polynomial; it does
+not require the bound itself to be computable. For any set of natural numbers
+`S`, the exact cutoff `q(n) = n + 1[n ∈ S]` satisfies `n ≤ q(n) ≤ n + 1` and is
+monotone. Even with the verifier and time budget fixed, the output of the proposed
+`GenNP` reduction on a unary input of length `n` contains `unary (q(n))`.
+This recovers membership in `S`. If every such reduction had a program, the
+powerset of the natural numbers would inject into the countable type of programs.
+The formal obstruction is in [`Complexity/GenNP/Obstruction.lean`](Complexity/GenNP/Obstruction.lean).
+
+The exact witness cutoff also occurs in `InNP`. In a model with a polynomial-time
+verifier for `x.length < w.length`, the same choice of cutoff puts every language
+of the form `{x | x.length ∈ S}` in `InNP`. Deterministic programs can reduce
+only countably many languages to any fixed target, so no language is `NPHard`
+under this definition in such a model. The existing while-language has such a
+verifier. This is about the current definitions in this repository, not about
+the standard complexity classes.
 
 ## Next
 
-1. **A small program library**: constant output, copy, concatenate, double, unary padding —
-   with timing proofs, in the style of `eraseProg`. Discharges `ReductionsComputable`, and
-   makes `GenNP` unconditionally `NP`-complete once `GenNP ∈ NP` is added (which needs a
-   self-interpreter with polynomial overhead — the one genuinely non-routine item).
-2. **An extraction tactic**: derive a `Stmt` and a polynomial step bound from a Lean function
-   definition. This is the force multiplier — it is why the Coq development is a third the
-   size of the Isabelle one — and it should come before any further reductions are written by
-   hand.
-3. Derive `Computes.out_len` from the time bound (a register grows by at most the number of
-   `cons` nodes per step, a constant of the program) rather than bundling it.
-4. Cook–Levin, if a concrete `SAT` is wanted. Not needed for CSP-dichotomy hardness, which
-   only requires `3-SAT ≤ₚ CSP(Γ)`.
+1. Restrict the **exact certificate cutoff** to an efficiently representable and computable
+   family, such as
+   polynomial expressions with natural coefficients, or make the verifier
+   enforce the cutoff. Separate this from an upper bound on running time:
+   enlarging an exact witness cutoff can change the language.
+2. For these explicit budgets, formalize a small program library (copy, concatenate,
+   double, unary padding) and prove the chosen reduction map computable in the
+   chosen model. A self-interpreter with polynomial overhead would still be needed
+   for a `GenNP ∈ NP` result.
+3. Derive `Computes.out_len` from the time bound where the model supports it, and
+   investigate extraction of programs and cost proofs from Lean definitions.
+4. Cook–Levin, if a concrete `SAT` is wanted.
 
 ## License
 
