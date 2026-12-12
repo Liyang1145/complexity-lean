@@ -139,8 +139,13 @@ and a step count. `genNP_hard` takes it as a hypothesis. The *mathematical* cont
    definition. This is the force multiplier — it is why the Coq development is a third the
    size of the Isabelle one — and it should come before any further reductions are written by
    hand.
-3. Derive `Computes.out_len` from the time bound (a register grows by at most the number of
-   `cons` nodes per step, a constant of the program) rather than bundling it.
+3. Keep closing the output-length obligation from execution bounds in concrete models.
+   For the While model, `Complexity/Models/WhileGrowth.lean` derives the field after
+   polynomially widening the time bound by the input length and the maximum number of
+   `cons` nodes in a single assignment. The original step count is not itself a length
+   bound: the identity program can return a long input in one step. While reductions
+   therefore admit an equivalent formulation without a separate output-length premise,
+   while the model-agnostic `Computes` interface still carries the field.
 4. Cook–Levin, if a concrete `SAT` is wanted. Not needed for CSP-dichotomy hardness, which
    only requires `3-SAT ≤ₚ CSP(Γ)`.
 

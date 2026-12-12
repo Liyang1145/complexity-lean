@@ -4,6 +4,7 @@ import Complexity.Class
 import Complexity.GenNP
 import Complexity.Machine
 import Complexity.Models.While
+import Complexity.Models.WhileGrowth
 import Complexity.Models.Fun
 import Complexity.Models.Shallow
 import Complexity.Models.PartrecCost
